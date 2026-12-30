@@ -1,0 +1,16 @@
+=== REGISTRO DE COMPILACION LEAN 4.36.0 + MATHLIB ===
+Paquete: 179_Teorema_594_Dvd_Of_Sq_Dvd_Sq_Nat
+Fecha: 2026-12-30 (America/Bogota)
+Toolchain: leanprover/lean4:v4.36.0
+Modo: serie (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+Salida exacta de compilacion:
+=== 179_Teorema_594_Dvd_Of_Sq_Dvd_Sq_Nat ===
+Teorema594DvdSqNat_EXIT_1=0
+'Teorema594DvdSqNatVerificado.teorema_594_dvd_of_sq_dvd_sq_nat' depends on axioms: [propext, Quot.sound]
+'Teorema594DvdSqNatVerificado.motor1_generalizacion_potencia_k' depends on axioms: [propext, Quot.sound]
+'Teorema594DvdSqNatVerificado.motor2_equivalencia_bicondicional' depends on axioms: [propext, Quot.sound]
+'Teorema594DvdSqNatVerificado.motor3_version_entera_Z' depends on axioms: [propext, Quot.sound]
+'Teorema594DvdSqNatVerificado.motor4_necesidad_k_no_nulo_y_testigos' depends on axioms: [propext]
+'Teorema594DvdSqNatVerificado.teorema_maestro_594' depends on axioms: [propext, Quot.sound]
+Teorema594DvdSqNat_EXIT_2=0

@@ -1,0 +1,25 @@
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #594 DE MILO
+===================================================================
+Fecha local (Honda, Tolima): 2026-12-30
+Identificador en Indice Maestro: dvd_of_sq_dvd_sq_nat (Teorema #594)
+Origen en proyecto MILO: FORMAL_N3/CierreExactoC1_8_4_8_11.lean (lineas 36–46)
+
+MODULOS COMPILADOS EN SERIE (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0):
+  1. Teorema594DvdSqNat.lean            -> EXIT_CODE = 0
+  2. Teorema594DvdSqNatVerificado.lean  -> EXIT_CODE = 0
+
+AUDITORIA DE PUREZA:
+  - sorry:         0
+  - sorryAx:       0
+  - native_decide: 0
+  - Axiomas:       exclusivamente estandar (sin Classical.choice)
+
+AXIOMAS CERTIFICADOS (#print axioms):
+  - Teorema594DvdSqNatVerificado.teorema_594_dvd_of_sq_dvd_sq_nat : [propext, Quot.sound]
+  - Teorema594DvdSqNatVerificado.motor1_generalizacion_potencia_k : [propext, Quot.sound]
+  - Teorema594DvdSqNatVerificado.motor2_equivalencia_bicondicional : [propext, Quot.sound]
+  - Teorema594DvdSqNatVerificado.motor3_version_entera_Z : [propext, Quot.sound]
+  - Teorema594DvdSqNatVerificado.motor4_necesidad_k_no_nulo_y_testigos : [propext]
+  - Teorema594DvdSqNatVerificado.teorema_maestro_594 : [propext, Quot.sound]
+
+ESTADO FINAL: VERIFICADO AL 100% EN LEAN 4.36.0 + MATHLIB Y SYMPY.

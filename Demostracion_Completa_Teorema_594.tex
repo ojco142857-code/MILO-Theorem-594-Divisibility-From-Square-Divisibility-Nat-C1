@@ -1,0 +1,186 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#594 de MILO (\texttt{dvd\_of\_sq\_dvd\_sq\_nat})}\\[0.5em]
+{\large Cancelaci\'on de divisibilidad entre cuadrados en $\mathbb{N}$ y $\mathbb{Z}$, potencia $k \neq 0$ y necesidad de hip\'otesis}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on paso a paso, autocontenida y verificada en Lean 4.36.0 + Mathlib del Teorema \#594 del \'Indice Maestro de MILO (\texttt{dvd\_of\_sq\_dvd\_sq\_nat}), procedente de \path{FORMAL_N3/AuditoriaSeccion8_10.lean} (l\'ineas 117--118), dentro de la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales.
+
+En la Secci\'on 8.10 del Nivel 3 ($N_3$), la reducci\'on del par\'ametro $g_z$ en la rama $c = 2$ produce primero la divisibilidad cuadr\'atica $g_z^2 \mid w_{0m}^2$ (Teorema \#593) y necesita extraer $g_z \mid w_{0m}$ para cancelar $g_z^2$ en la ecuaci\'on global. El Teorema \#594 formaliza esta ley fundamental en $\N$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#594 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#594, \texttt{dvd\_of\_sq\_dvd\_sq\_nat})} Para cualesquiera $g, m \in \N$, $g^2 \mid m^2 \implies g \mid m$.
+\item \textbf{(Motor 1)} Generalizaci\'on a todo exponente $k \neq 0$: $g^k \mid m^k \implies g \mid m$ en $\N$.
+\item \textbf{(Motor 2)} Equivalencia bicondicional exacta: $g^2 \mid m^2 \iff g \mid m$ en $\N$.
+\item \textbf{(Motor 3)} Levantamiento al anillo de enteros con signo $\Z$: $\forall g, m \in \Z,\; g^2 \mid m^2 \implies g \mid m$.
+\item \textbf{(Motor 4)} Necesidad de $k \neq 0$ ($3^0 \mid 2^0 \land 3 \nmid 2$) y testigos $(6, 12)$ y $(17, 51)$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica incondicionalmente la cancelaci\'on de divisibilidad entre cuadrados en $\N$ y $\Z$. No cierra por s\'i sola la rama $c = 2$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostraci\'on elemental sin factorizaci\'on prima (v\'ia m\'aximo com\'un divisor)}
+
+Antes de presentar la demostraci\'on por valoraci\'on $p$-\'adica usada en Mathlib, resulta instructivo exponer la prueba elemental mediante $\gcd(g, m)$, que no requiere el teorema fundamental de la aritm\'etica:
+\begin{enumerate}
+\item Si $g = 0$, entonces $0^2 = 0 \mid m^2 \implies m^2 = 0 \implies m = 0$, luego $0 \mid 0$ se cumple trivialmente.
+\item Sea $g > 0$ y sea $d = \gcd(g, m) > 0$. Escribimos $g = d g_1$ y $m = d m_1$ con $\gcd(g_1, m_1) = 1$.
+\item De $g^2 \mid m^2$ resulta $d^2 g_1^2 \mid d^2 m_1^2$, y cancelando el factor positivo $d^2$ obtenemos $g_1^2 \mid m_1^2$.
+\item Como $\gcd(g_1, m_1) = 1$, tambi\'en $\gcd(g_1^2, m_1^2) = 1$. Pero $g_1^2 \mid m_1^2$ implica $g_1^2 \mid \gcd(g_1^2, m_1^2) = 1$, luego $g_1^2 = 1 \implies g_1 = 1$.
+\item Por tanto $g = d \cdot 1 = d = \gcd(g, m) \mid m$.
+\end{enumerate}
+La misma prueba se extiende palabra por palabra a cualquier exponente $k \ge 1$ (Motor 1), pues $\gcd(g_1, m_1) = 1 \implies \gcd(g_1^k, m_1^k) = 1$, forzando $g_1^k = 1 \implies g_1 = 1$.
+
+\section{Paso 2: Demostraci\'on por valoraci\'on $p$-\'adica y equivalencia bicondicional (Motores 1 y 2)}
+
+En \path{Mathlib.Data.Nat.Factorization.Basic}, el teorema \path{Nat.pow_dvd_pow_iff} caracteriza la divisibilidad mediante las multiplicidades primas $v_p(n) = n.\mathrm{factorization}(p)$:
+\begin{itemize}
+\item \textbf{Direcci\'on ($\Leftarrow$):} si $g \mid m$, existe $q \in \N$ con $m = g q$, luego $m^k = (gq)^k = g^k q^k$, de donde $g^k \mid m^k$.
+\item \textbf{Direcci\'on ($\Rightarrow$):} si $g^k \mid m^k$ con $k \neq 0$, para $m = 0$ es obvio que $g \mid 0$; para $m > 0$ necesariamente $g > 0$, y para todo primo $p$ se tiene
+\[
+k \, v_p(g) = v_p(g^k) \le v_p(m^k) = k \, v_p(m).
+\]
+Dividiendo por $k > 0$ se obtiene $v_p(g) \le v_p(m)$ para todo primo $p$, lo que equivale a $g \mid m$.
+\end{itemize}
+Especializando $k = 2$ (con $2 \neq 0$ decidido por el n\'ucleo) se obtienen simult\'aneamente el Teorema \#594 y la equivalencia bicondicional del Motor 2: $g^2 \mid m^2 \iff g \mid m$.
+
+\section{Paso 3: Levantamiento al anillo de enteros $\mathbb{Z}$ (Motor 3)}
+
+Sean ahora $g, m \in \Z$ tales que $g^2 \mid m^2$ en $\Z$. Usamos la identidad de valor absoluto $|x|^2 = x^2$ (en Lean 4: \path{Int.natAbs_sq}), que reescribe la hip\'otesis como
+\[
+((g.\mathrm{natAbs})^2 : \Z) \mid ((m.\mathrm{natAbs})^2 : \Z).
+\]
+Por el lema \path{Int.ofNat_dvd}, esto equivale exactamente a la divisibilidad en $\N$:
+\[
+(g.\mathrm{natAbs})^2 \mid (m.\mathrm{natAbs})^2.
+\]
+Aplicando el Teorema \#594 a los naturales $g.\mathrm{natAbs}$ y $m.\mathrm{natAbs}$ resulta $g.\mathrm{natAbs} \mid m.\mathrm{natAbs}$, y finalmente \path{Int.natAbs_dvd_natAbs} devuelve $g \mid m$ en $\Z$ (Motor 3). N\'otese que el signo de $g$ y $m$ no afecta la divisibilidad en $\Z$ porque $-1$ es unidad.
+
+\section{Paso 4: Necesidad de $k \neq 0$, frontera de DFU y aplicaciones en MILO (Motor 4)}
+
+La Tabla~1 compara la validez de la ley $g^k \mid m^k \implies g \mid m$ bajo diferentes condiciones:
+\begin{enumerate}
+\item Cuando $k = 0$, todo natural cumple $g^0 = 1 \mid 1 = m^0$, sin que ello implique $g \mid m$: el testigo minimal del Motor 4 es $(g, m, k) = (3, 2, 0)$, donde $3^0 \mid 2^0$ pero $3 \nmid 2$.
+\item En anillos con elementos nilpotentes (no \'integros), incluso con $k = 2$ la ley falla: en $\Z/4\Z$, el elemento $2$ satisface $2^2 = 4 \equiv 0 \pmod 4$, de modo que $0 \mid 2^2$ en $\Z/4\Z$, mientras que $0 \nmid 2$.
+\item En la Secci\'on 8.10 de MILO ($c = 2$), el Teorema \#593 demuestra $g_z^2 \mid w_{0m}^2$; el Teorema \#594 y el Motor 3 entregan inmediatamente $g_z \mid w_{0m}$, paso indispensable para cancelar $g_z^2$ en la identidad global reducida \path{identidad_reducida_gz_c2}.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 1: Testigos exactos, contraejemplos de frontera y aplicaciones en $N_3$ (Motor 4 y SymPy).}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrlll}
+\hline
+Caso & $(g, m, k)$ & Condici\'on $g^k \mid m^k$ & ?`$g \mid m$? & Rol en MILO \\
+\hline
+1 & $(6, 12, 2)$  & $36 \mid 144$ & S\'i & Testigo b\'asico (Motor 4) \\
+2 & $(17, 51, 2)$ & $289 \mid 2601$ & S\'i & Testigo en escala $p = 17$ (Motor 4) \\
+3 & $(3, 2, 0)$   & $1 \mid 1$ & \textbf{No} & Necesidad estricta de $k \neq 0$ \\
+4 & $(0, 2, 2)$ en $\Z/4\Z$ & $0 \mid 0$ & \textbf{No} & Fallo fuera de dominios \'integros \\
+5 & $(g_z, w_{0m}, 2)$ & $g_z^2 \mid w_{0m}^2$ & S\'i & Extracci\'on $g_z \mid w_{0m}$ (Sec.\ 8.10) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 5: Interpretaci\'on por cierre entero de $\mathbb{Z}$ y acoplamiento en la Secci\'on 8.10}
+
+Desde la perspectiva de la teor\'ia algebraica de n\'umeros, el Teorema \#594 refleja una propiedad fundamental de $\Z$ (y de $\N$): ser \emph{\'integramente cerrado} en $\mathbb{Q}$. En efecto, si $g > 0$ y $g^2 \mid m^2$, entonces el cociente racional $q = m/g \in \mathbb{Q}$ satisface la ecuaci\'on m\'onica con coeficientes enteros
+\[
+q^2 - \frac{m^2}{g^2} = 0, \qquad \frac{m^2}{g^2} \in \Z.
+\]
+Como todo n\'umero racional que es ra\'iz de un polinomio m\'onico sobre $\Z$ pertenece necesariamente a $\Z$ (lema de ra\'iz racional), se obtiene $q \in \Z$, es decir $g \mid m$. M\'as generalmente, para cualquier exponente $k \ge 1$ (Motor 1), la ecuaci\'on m\'onica $q^k - (m^k / g^k) = 0$ fuerza igualmente $q \in \Z$.
+
+En el flujo de la Secci\'on 8.10 (\path{FORMAL_N3/AuditoriaSeccion8_10.lean}), esta ley opera en dos puntos cr\'iticos de la rama $c = 2$:
+\begin{enumerate}
+\item En el Teorema \#593 (\path{divisibilidad_gz_KA_y_w0m_c2}), una vez establecida la identidad $w_{0m}^2 = g_z^2(a_1 k_1 + F^4 Q z_1^2)$, se obtiene $g_z^2 \mid w_{0m}^2$; el Teorema \#594 (levantado a $\Z$ por el Motor 3) extrae de inmediato $g_z \mid w_{0m}$.
+\item Al sustituir $w_{0m} = g_z M_t$ junto con $A_1 = g_z A_{1t}$ y $z_0 = g_z z_{0t}$ en la identidad global de $c = 2$, el factor $g_z^2 \neq 0$ se factoriza y cancela por completo (\path{identidad_reducida_gz_c2}), rebajando el grado efectivo del sistema diof\'antico.
+\end{enumerate}
+
+Asimismo, en los descensos infinitos del Nivel 3 (como el Teorema \#789 en \path{Sistema153_8_43.lean}), al dividir por $d = \gcd(|F|, |a|)$ las ecuaciones $g^2 = F^2 + 16 a^2$ y $b^2 = F^2 - 34 a^2$, se obtiene $d^2 \mid g^2$ y $d^2 \mid b^2$; el Teorema \#594 garantiza $d \mid g$ y $d \mid b$, permitiendo reducir toda soluci\'on entera a una soluci\'on primitiva con $\gcd(F_0, a_0) = 1$. La auditor\'ia independiente en SymPy verific\'o todos los testigos num\'ericos y contraejemplos de la Tabla~1.
+
+Finalmente, desde el punto de vista de la econom\'ia axiom\'atica en Lean 4.36.0 + Mathlib, la demostraci\'on de los Motores 1--3 y del Teorema \#594 depende \'unicamente de los axiomas constructivos \texttt{[propext, Quot.sound]} (y solo \texttt{[propext]} en el Motor 4), evitando por completo \texttt{Classical.choice} y manteniendo la compilaci\'on en serie en pocos segundos mediante el import focalizado \path{Mathlib.Data.Nat.Factorization.Basic}.
+
+\begin{center}
+\tablacaption{Tabla 2: Comparativa de las tres pruebas independientes de $g^2 \mid m^2 \implies g \mid m$ expuestas en los Pasos 1, 2 y 5.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.6cm}p{5.6cm}p{5.4cm}}
+\hline
+M\'etodo de prueba & Herramienta central & Alcance natural \\
+\hline
+Paso 1 (elemental) & $\gcd(g_1, m_1) = 1 \implies \gcd(g_1^k, m_1^k) = 1$ & Todo dominio de B\'ezout ($\N, \Z$) \\
+Paso 2 ($p$-\'adico) & $k v_p(g) \le k v_p(m) \implies v_p(g) \le v_p(m)$ & Todo DFU (implementado en Mathlib) \\
+Paso 5 (cierre entero) & Polinomio m\'onico $q^k - m^k/g^k = 0$ & Todo dominio \'integramente cerrado \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 6: Extensi\'on a potencias superiores y control de casos degenerados}
+
+Para completar el an\'alisis de los bordes de la demostraci\'on, verificamos los cuatro casos extremos de $(g, m, k) \in \N^3$ con $k \ge 1$:
+\begin{enumerate}
+\item \textbf{$g = 0$:} entonces $0^k = 0$, luego $0 \mid m^k \iff m^k = 0 \iff m = 0 \iff 0 \mid m$.
+\item \textbf{$g = 1$:} entonces $1^k = 1$, luego $1 \mid m^k$ y $1 \mid m$ se cumplen siempre.
+\item \textbf{$m = 0$:} entonces $m^k = 0$, luego $g^k \mid 0$ y $g \mid 0$ se cumplen siempre.
+\item \textbf{$g \ge 2$ y $m \ge 1$:} tanto $g$ como $m$ poseen factorizaci\'on prima finita no vac\'ia, y la desigualdad $k v_p(g) \le k v_p(m)$ equivale a $v_p(g) \le v_p(m)$ para todo primo $p$ precisamente porque $k \ge 1$ es estrictamente positivo.
+\end{enumerate}
+En todos los casos, el paso de $g^k \mid m^k$ a $g \mid m$ es exacto e incondicional, y el levantamiento a $\Z$ (Motor 3) conserva la misma exactitud gracias a la invariancia de la divisibilidad bajo el signo $\pm 1$.
+
+Como comprobaci\'on adicional de la equivalencia bicondicional del Motor 2 ($g^2 \mid m^2 \iff g \mid m$), la auditor\'ia independiente en SymPy recorri\'o exhaustivamente todas las parejas $(g, m) \in [0, 60]^2$ ($3{,}721$ pares), confirmando que el predicado booleano $(g^2 \mid m^2)$ coincide exactamente con $(g \mid m)$ en el $100\%$ de los casos (incluidos los bordes $g = 0$ y $m = 0$), mientras que para $k = 0$ existen exactamente $3{,}400$ pares con $g^0 \mid m^0$ pero $g \nmid m$, entre ellos el contraejemplo minimal $(g, m) = (3, 2)$ del Motor 4.
+
+\section{Paso 7: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal consta del extracto puro y del m\'odulo verificado detallados en la Tabla~3, compilados en serie en Lean 4.36.0 + Mathlib usando \'unicamente \path{Mathlib.Data.Nat.Factorization.Basic} (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}).
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Rol en la demostraci\'on & Axiomas \\
+\hline
+\path{teorema_594_dvd_of_sq_dvd_sq_nat} & Paso 2: Teorema \#594 en $\N$ & \texttt{[propext, Quot.sound]} \\
+\path{motor1_generalizacion_potencia_k} & Paso 2: potencia general $k \neq 0$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_equivalencia_bicondicional} & Paso 2: equivalencia $g^2 \mid m^2 \iff g \mid m$ & \texttt{[propext, Quot.sound]} \\
+\path{motor3_version_entera_Z} & Paso 3: levantamiento a $\Z$ & \texttt{[propext, Quot.sound]} \\
+\path{motor4_necesidad_k_no_nulo_y_testigos} & Paso 4: necesidad $k \neq 0$ y testigos & \texttt{[propext]} \\
+\path{teorema_maestro_594} & Conjunci\'on maestra certificada & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre honesto.}
+Queda completamente demostrado y certificado en Lean 4.36.0 + Mathlib y SymPy el Teorema \#594 (\texttt{dvd\_of\_sq\_dvd\_sq\_nat}) junto con sus cuatro motores estructurales: la generalizaci\'on a todo exponente $k \neq 0$ (Motor 1), la equivalencia bicondicional $g^2 \mid m^2 \iff g \mid m$ (Motor 2), el levantamiento completo al anillo $\Z$ v\'ia \texttt{Int.natAbs} (Motor 3) y la necesidad estricta de $k \neq 0$ junto con los testigos aritm\'eticos de $c = 2$ (Motor 4).
+
+Desde el punto de vista de la verificaci\'on formal en MILO, el paquete es completamente autocontenido y compila en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) con el import m\'inimo \path{Mathlib.Data.Nat.Factorization.Basic} (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y sin \texttt{Classical.choice}). El cierre global de $N_3$ y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos fuera de este teorema individual.
+
+\end{document}

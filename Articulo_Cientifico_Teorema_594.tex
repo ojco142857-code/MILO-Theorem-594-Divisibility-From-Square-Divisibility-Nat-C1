@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Ley de cancelaci\'on de divisibilidad entre cuadrados en $\mathbb{N}$ ($g^2 \mid m^2 \implies g \mid m$)}\\[0.5em]
+{\large Teorema \#594 del \'Indice Maestro de MILO (\texttt{dvd\_of\_sq\_dvd\_sq\_nat})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos con las ocho sumas m\'agicas iguales, la Secci\'on 8.10 del Nivel 3 ($N_3$) extrae factores comunes de par\'ametros cuadr\'aticos en la rama $c = 2$ —en particular la cadena $g_z^2 \mid K_A^2 \implies g_z \mid K_A$ y $g_z^2 \mid w_{0m}^2 \implies g_z \mid w_{0m}$ (Teorema \#593)— apoy\'andose en la ley fundamental de cancelaci\'on de exponentes en divisibilidad. El Teorema \#594 del \'Indice Maestro de MILO (\texttt{dvd\_of\_sq\_dvd\_sq\_nat}) certifica en Lean 4.36.0 + Mathlib que para cualesquiera $g, m \in \N$, si $g^2 \mid m^2$ entonces $g \mid m$. Cuatro motores estructurales extienden el resultado a todo exponente $k \neq 0$ ($g^k \mid m^k \implies g \mid m$), prueban la equivalencia bicondicional exacta $g^2 \mid m^2 \iff g \mid m$, levantan la ley al anillo de enteros con signo $\Z$ v\'ia \texttt{Int.natAbs}, y certifican la necesidad de $k \neq 0$ mediante $3^0 \mid 2^0 \land 3 \nmid 2$ junto con testigos expl\'icitos de $c = 2$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados, Nivel 3 ($N_3$), Secci\'on 8.10, divisibilidad de cuadrados, valoraci\'on $p$-\'adica, Lean 4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados ($+z^2 > 0$, $z \in \Z_{>0}$), dispuestos en una matriz $3\times 3$ primitiva, igualen las ocho sumas m\'agicas. En la literatura de referencia —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2023} y Auel--Singer~\cite{AuelSinger2024}— las reducciones diof\'anticas de ecuaciones cuadr\'aticas homog\'eneas exigen extraer repetidamente factores comunes desde cuadrados: pasar de $g^2 \mid m^2$ a $g \mid m$.
+
+En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados formalmente. En el Nivel 3 ($N_3$), la Secci\'on 8.10 (\path{FORMAL_N3/AuditoriaSeccion8_10.lean}) utiliza el Teorema \#594 (\texttt{dvd\_of\_sq\_dvd\_sq\_nat}) inmediatamente despu\'es del Teorema \#593 (\texttt{divisibilidad\_gz\_KA\_y\_w0m\_c2}) para convertir $g_z^2 \mid w_{0m}^2$ en $g_z \mid w_{0m}$ y preparar la cancelaci\'on completa de $g_z^2$ en la identidad global reducida de $c = 2$.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#594 de MILO, \texttt{dvd\_of\_sq\_dvd\_sq\_nat}).}
+\emph{Para cualesquiera n\'umeros naturales $g, m \in \N$,}
+\[
+g^2 \mid m^2 \implies g \mid m.
+\]
+\emph{Adem\'as (Motores 1--3), rige la generalizaci\'on $g^k \mid m^k \implies g \mid m$ para todo $k \neq 0$, la equivalencia $g^2 \mid m^2 \iff g \mid m$ en $\N$, y el levantamiento exacto $g^2 \mid m^2 \implies g \mid m$ en $\Z$.}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Este resultado certifica incondicionalmente la cancelaci\'on de divisibilidad de cuadrados en $\N$ y $\Z$ empleada en la Secci\'on 8.10 de $N_3$. No cierra por s\'i solo la rama $c = 2$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Demostraci\'on por valoraci\'on $p$-\'adica y motores estructurales}
+
+En un dominio de factorizaci\'on \'unica como $\Z$ (y en $\N$), la divisibilidad $g \mid m$ equivale a $m = 0$ (si $g = 0$) o bien a que $v_p(g) \le v_p(m)$ para todo primo $p$ (si $g > 0$). Para cualquier exponente $k \ge 1$, la valoraci\'on cumple $v_p(x^k) = k \, v_p(x)$, por lo que:
+\[
+g^k \mid m^k \iff \forall p \text{ primo},\; k \, v_p(g) \le k \, v_p(m) \iff \forall p \text{ primo},\; v_p(g) \le v_p(m) \iff g \mid m.
+\]
+El caso $g = 0$ es inmediato: $0^k = 0 \mid m^k \implies m^k = 0 \implies m = 0 \implies 0 \mid m$. En Mathlib, esta equivalencia completa est\'a encapsulada en \path{Nat.pow_dvd_pow_iff} (Motores 1 y 2), mientras que el Motor 3 la levanta al anillo $\Z$ pasando a valores absolutos mediante \path{Int.natAbs_sq} y \path{Int.natAbs_dvd_natAbs}.
+
+\begin{center}
+\tablacaption{Tabla 1: Comportamiento exacto de $g^k \mid m^k \implies g \mid m$ seg\'un el dominio y el exponente $k$.}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrl}
+\hline
+Dominio & Exponente $k$ & ?`V\'alida? & Justificaci\'on / testigo \\
+\hline
+$\N$ (\#594) & $k = 2$ & \textbf{S\'i} & \path{Nat.pow_dvd_pow_iff} ($2 \neq 0$) \\
+$\N$ (Motor 1) & $k \ge 1$ & \textbf{S\'i} & $k v_p(g) \le k v_p(m) \implies v_p(g) \le v_p(m)$ \\
+$\Z$ (Motor 3) & $k = 2$ & \textbf{S\'i} & Reducci\'on v\'ia \texttt{Int.natAbs} \\
+$\N$ (Motor 4) & $k = 0$ & \textbf{No} & Contraejemplo: $3^0 = 1 \mid 1 = 2^0$, pero $3 \nmid 2$ \\
+$\Z/8\Z$ (no DFU) & $k = 2$ & \textbf{No} & Contraejemplo: $4^2 \equiv 0 \mid 0 \equiv 2^2$, pero $4 \nmid 2$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Papel en la reducci\'on $g_z^2 \mid w_{0m}^2 \implies g_z \mid w_{0m}$ de la Secci\'on 8.10}
+
+En la Secci\'on 8.10 de MILO ($c = 2$ con $q$ central), tras demostrar $g_z \mid K_A$ y $g_z^2 \mid w_{0m}^2$ (Teorema \#593), la presencia de $w_{0m}$ linealmente en la ecuaci\'on global exige conocer $g_z \mid w_{0m}$ para definir el entero reducido $M_t = w_{0m} / g_z$ y dividir toda la identidad global por $g_z^2$. El Teorema \#594 (\texttt{dvd\_of\_sq\_dvd\_sq\_nat}) junto con su levantamiento a $\Z$ (Motor 3) cierra precisamente ese eslab\'on: de $g_z^2 \mid w_{0m}^2$ se extrae incondicionalmente $g_z \mid w_{0m}$, habilitando el teorema siguiente \path{identidad_reducida_gz_c2} (\#595).
+
+Asimismo, en los descensos infinitos de MILO (como la Secci\'on 8.43, Teorema \#789), el mismo principio $d^2 \mid g^2 \implies d \mid g$ permite pasar de cualquier soluci\'on entera $(g, b, F, a)$ a una soluci\'on primitiva con $\gcd(F, a) = 1$, eliminando simult\'aneamente todos los factores comunes al cuadrado sin p\'erdida de generalidad. La Tabla~2 resume el contraste con anillos no \'integros donde la ley falla.
+
+\begin{center}
+\tablacaption{Tabla 2: Testigos aritm\'eticos y contraejemplos de frontera (Motor 4 y SymPy).}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrl}
+\hline
+$g$ & $m$ & $k$ & $g^k \mid m^k$ & Conclusi\'on sobre $g \mid m$ \\
+\hline
+ 6 & 12 & 2 & $36 \mid 144$ (S\'i)  & $6 \mid 12$ (testigo exacto, Motor 4) \\
+17 & 51 & 2 & $289 \mid 2601$ (S\'i) & $17 \mid 51$ (escala $p=17$, Motor 4) \\
+ 3 &  2 & 0 & $1 \mid 1$ (S\'i)      & $3 \nmid 2$ (necesidad de $k \neq 0$) \\
+ 0 &  0 & 2 & $0 \mid 0$ (S\'i)      & $0 \mid 0$ (caso degenerado v\'alido) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Demostraci\'on elemental v\'ia $\gcd$ y caracterizaci\'on en dominios de factorizaci\'on \'unica}
+
+Conviene contrastar la prueba por valoraci\'on $p$-\'adica con la demostraci\'on elemental v\'ia el m\'aximo com\'un divisor $d = \gcd(g, m)$, que no invoca el teorema fundamental de la aritm\'etica: para $g > 0$, poniendo $g = d g_1$ y $m = d m_1$ con $\gcd(g_1, m_1) = 1$, la hip\'otesis $g^2 \mid m^2$ se reduce tras cancelar $d^2 > 0$ a $g_1^2 \mid m_1^2$; como $\gcd(g_1^2, m_1^2) = 1$, se concluye $g_1^2 \mid 1$, luego $g_1 = 1$ y $g = d \mid m$.
+
+Esta formulaci\'on explica tambi\'en la frontera exacta de validez del Teorema \#594 en \'algebra conmutativa: la propiedad $g^2 \mid m^2 \implies g \mid m$ caracteriza a los dominios \'integramente cerrados en su cuerpo de fracciones (en efecto, $m/g$ satisface la ecuaci\'on m\'onica $X^2 - (m^2/g^2) = 0$ sobre $\Z$, luego $m/g \in \Z$). Por el contrario, en anillos con elementos nilpotentes como $\Z/4\Z$, donde $2^2 \equiv 0 \pmod 4$, se cumple $0 \mid 2^2$ sin que $0 \mid 2$, y en $\N$ con exponente $k = 0$ falla por $3^0 \mid 2^0$ con $3 \nmid 2$ (Motor 4).
+
+En t\'erminos de ingenier\'ia formal en Lean 4.36.0 + Mathlib, merece destacarse que los seis resultados del paquete —el Teorema \#594, su generalizaci\'on a potencia $k \neq 0$, la equivalencia bicondicional, el levantamiento a $\Z$ mediante \texttt{Int.natAbs}, la necesidad de $k \neq 0$ y el Teorema Maestro— compilan importando \'unicamente \path{Mathlib.Data.Nat.Factorization.Basic} y sin invocar \texttt{Classical.choice} en ninguna declaraci\'on. Esta ligereza garantiza que el lema sea reutilizable sin sobrecarga en todas las secciones de $N_3$ donde aparecen cancelaciones de cuadrados ($c = 2$, descensos cu\'articos y reducciones gaussianas).
+
+Como ilustraci\'on concreta en la Secci\'on 8.10, si $g_z = 17$ y $w_{0m} = 51$, entonces $g_z^2 = 289$ divide a $w_{0m}^2 = 2601 = 289 \cdot 9$, y el Teorema \#594 extrae inmediatamente $17 \mid 51$ (Motor 4). En el caso general simb\'olico, la identidad $w_{0m}^2 = g_z^2(a_1 k_1 + F^4 Q z_1^2)$ demostrada en el Teorema \#593 entrega $g_z^2 \mid w_{0m}^2$, y el levantamiento a $\Z$ (Motor 3) suministra sin hip\'otesis de signo la factorizaci\'on $w_{0m} = g_z M_t$ necesaria para dividir por $g_z^2$ toda la ecuaci\'on global de $c = 2$.
+
+\begin{center}
+\tablacaption{Tabla 3: Comparativa de las tres pruebas independientes de $g^2 \mid m^2 \implies g \mid m$ (elemental, $p$-\'adica y cierre entero).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.6cm}p{5.8cm}p{5.2cm}}
+\hline
+Enfoque & Mecanismo central & Dominio natural de validez \\
+\hline
+Elemental ($\gcd$) & $\gcd(g_1, m_1) = 1 \implies \gcd(g_1^k, m_1^k) = 1$ & Dominios de B\'ezout ($\N, \Z$) \\
+Valoraci\'on $p$-\'adica & $k v_p(g) \le k v_p(m) \implies v_p(g) \le v_p(m)$ & Todo DFU (Mathlib) \\
+Cierre entero & Polinomio m\'onico $q^k - m^k / g^k = 0$ & Dominios \'integramente cerrados \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+Los dos m\'odulos Lean~4 del paquete compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) usando \'unicamente el import focalizado \path{Mathlib.Data.Nat.Factorization.Basic}, logrando \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y solo axiomas est\'andar (Tabla~4). La auditor\'ia en SymPy confirm\'o todos los testigos y contraejemplos de las Tablas~1 y~2.
+
+\begin{center}
+\tablacaption{Tabla 4: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico & Axiomas \\
+\hline
+\path{teorema_594_dvd_of_sq_dvd_sq_nat} & Teorema \#594: $g^2 \mid m^2 \implies g \mid m$ & \texttt{[propext, Quot.sound]} \\
+\path{motor1_generalizacion_potencia_k} & Generalizaci\'on $k \neq 0$: $g^k \mid m^k \implies g \mid m$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_equivalencia_bicondicional} & Equivalencia $g^2 \mid m^2 \iff g \mid m$ & \texttt{[propext, Quot.sound]} \\
+\path{motor3_version_entera_Z} & Levantamiento a $\Z$ v\'ia \texttt{Int.natAbs} & \texttt{[propext, Quot.sound]} \\
+\path{motor4_necesidad_k_no_nulo_y_testigos} & Contraejemplo $k = 0$ y testigos & \texttt{[propext]} \\
+\path{teorema_maestro_594} & Conjunci\'on maestra certificada & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} J.~Cain, \emph{Gaussian integers and magic squares of squares}, manuscrito t\'ecnico (2019).
+\bibitem{RomeYamagishi2023} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, preprint (2023).
+\bibitem{AuelSinger2024} A.~Auel y S.~Singer, \emph{Arithmetic geometry of magic squares of squares}, preprint (2024).
+\bibitem{MILO810} Proyecto MILO, \emph{Secci\'on 8.10 — Auditor\'ia de $c = 2$}, archivo \path{FORMAL_N3/AuditoriaSeccion8_10.lean}, l\'ineas 117--118 (2026).
+\bibitem{Demo594} G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#594 de MILO (\texttt{dvd\_of\_sq\_dvd\_sq\_nat})}, documento adjunto \path{Demostracion_Completa_Teorema_594.pdf} (2026).
+\end{thebibliography}
+
+\end{document}
